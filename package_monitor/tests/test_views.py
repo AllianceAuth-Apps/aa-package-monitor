@@ -31,6 +31,30 @@ class TestPackageList_Index(NoSocketsTestCase):
         # then
         self.assertEqual(response.status_code, HTTPStatus.OK)
 
+    @patch(MODULE_PATH_VIEWS + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", ["zeta", "alpha"])
+    def test_should_show_excluded_packages(self):
+        # given
+        request = self.factory.get(reverse("package_monitor:index"))
+        request.user = self.user
+        # when
+        response = views.index(request)
+        # then
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertIn(
+            "These packages are excluded: alpha, zeta", response.content.decode()
+        )
+
+    @patch(MODULE_PATH_VIEWS + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", [])
+    def test_should_not_show_excluded_packages_when_none(self):
+        # given
+        request = self.factory.get(reverse("package_monitor:index"))
+        request.user = self.user
+        # when
+        response = views.index(request)
+        # then
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertNotIn("These packages are excluded", response.content.decode())
+
 
 @patch(MODULE_PATH_MANAGERS + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", True)
 @patch(MODULE_PATH_MANAGERS + ".PACKAGE_MONITOR_INCLUDE_PACKAGES", [])

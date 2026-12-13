@@ -131,7 +131,13 @@
                         {% translate "In addition these packages are shown:" %} {{ include_packages|join:", " }}
                     {% endif%}
                 {% endif%}
-                <br>
+
+                {% if exclude_packages %}
+                    {% translate "These packages are excluded:" %} {{ exclude_packages|join:", " }}
+                {% endif %}
+            </p>
+
+            <p class="text-muted">
                 {% blocktranslate %}
                     The latest stable of a package is retrieved from PyPI.
                     Will show as "?" if PyPI has no info about a package.

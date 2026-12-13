@@ -121,6 +121,22 @@
                 </table>
             </div>
 
+            {% if outdated_count %}
+                <p
+                    class="copy_to_clipboard"
+                    data-clipboard-text="{{ outdated_install_command }}"
+                    title="{{ outdated_install_command }}"
+                >
+                    {% blocktranslate %}
+                        Command for installing all {{ outdated_count }} outdated packages
+                    {% endblocktranslate %}
+                    &nbsp;&nbsp;
+                    <i class="far fa-copy"></i>
+                </p>
+            {% else %}
+                <p class="text-muted">{% translate "No outdated packages to install." %}</p>
+            {% endif %}
+
             <p class="text-muted">
                 {% if show_all_packages %}
                     {% translate "Shows all known distribution packages." %}
@@ -143,22 +159,6 @@
                     Will show as "?" if PyPI has no info about a package.
                 {% endblocktranslate %}
             </p>
-
-            {% if outdated_count %}
-                <p
-                    class="copy_to_clipboard"
-                    data-clipboard-text="{{ outdated_install_command }}"
-                    title="{{ outdated_install_command }}"
-                >
-                    {% blocktranslate %}
-                        Command for installing all {{ outdated_count }} outdated packages
-                    {% endblocktranslate %}
-                    &nbsp;&nbsp;
-                    <i class="far fa-copy"></i>
-                </p>
-            {% else %}
-                <p class="text-muted">{% translate "No outdated packages to install." %}</p>
-            {% endif %}
         </div>
     </div>
 {% endblock content %}

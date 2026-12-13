@@ -1,6 +1,6 @@
 from unittest import mock
 
-from aioresponses import aioresponses
+import pook
 
 from django.test import TestCase, override_settings
 
@@ -31,10 +31,8 @@ class TestUpdatePackagesFromPyPi(TestCase):
     def setUp(self) -> None:
         pypi.clear_cache()
 
-    @aioresponses()
-    def test_should_update_packages(
-        self, mock_distributions, mock_django_apps, requests_mocker
-    ):
+    @pook.on
+    def test_should_update_packages(self, mock_distributions, mock_django_apps):
         # given
         dist_alpha = MetadataDistributionStubFactory(name="alpha", version="1.0.0")
         mock_distributions.return_value = [dist_alpha]
@@ -47,11 +45,15 @@ class TestUpdatePackagesFromPyPi(TestCase):
         )
         pypi_alpha.info.version = "1.1.0"
         pypi_alpha.releases["1.1.0"] = [PypiReleaseFactory()]
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/json", payload=pypi_alpha.asdict()
+        pook.get(
+            "https://pypi.org/pypi/alpha/json",
+            reply=200,
+            response_json=pypi_alpha.asdict(),
         )
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/1.1.0/json", payload=pypi_alpha.asdict()
+        pook.get(
+            "https://pypi.org/pypi/alpha/1.1.0/json",
+            reply=200,
+            response_json=pypi_alpha.asdict(),
         )
 
         # when

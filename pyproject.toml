@@ -30,7 +30,7 @@ dependencies = [
     "allianceauth-app-utils>=1.35",
     "allianceauth>=4,<6",
     "importlib_metadata",
-    "aiohttp>=3.7,<3.14",           # FIXME: workaround for aioreponses issue 289
+    "aiohttp>=3.7",
     "packaging>=22",
     "recurrent>=0.4.1",
     "python-dateutil>=2.9",
@@ -40,7 +40,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["coverage", "factory_boy", "requests-mock", "aioresponses"]
+test = ["coverage", "factory_boy", "pook>=2.2", "requests-mock"]
 
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/aa-package-monitor"

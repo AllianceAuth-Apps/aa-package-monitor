@@ -1,12 +1,6 @@
-name: CI/CD Pipeline
+name: CI/CD
 
-on:
-  push:
-    branches:
-      - "**"
-    tags:
-      - "*"
-  pull_request:
+on: push
 
 jobs:
   pre-commit:

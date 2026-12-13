@@ -6,11 +6,11 @@
 
 {% block content %}
     <!-- Modal for Refreshing Distributions -->
-    <div class="modal fade" id="modalRefreshingDistributions" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal fade" id="modalRefreshingDistributions" tabindex="-1" role="dialog" aria-labelledby="modalRefreshingDistributionsTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div class="modal-title fs-5">
+                    <div class="modal-title fs-5" id="modalRefreshingDistributionsTitle">
                         {% translate "Refreshing distributions" %}
                     </div>
 
@@ -25,17 +25,9 @@
                     </p>
 
                     <div id="modalLoadInfo">
-                        {% if NIGHT_MODE %}
-                            <img
-                                    src="{% static 'package_monitor/images/Spinner-1s-64px-dark.gif' %}"
-                                    alt="Loading Data"
-                            >
-                        {% else %}
-                            <img
-                                    src="{% static 'package_monitor/images/Spinner-1s-64px-light.gif' %}"
-                                    alt="Loading Data"
-                            >
-                        {% endif %}
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">{% translate "Loading..." %}</span>
+                        </div>
 
                         <p class="text-muted"></p>
                     </div>
@@ -66,7 +58,7 @@
             </a>
         </li>
         <li role="presentation" class="me-auto nav-item">
-            <a class="nav-link{% if filter == 'unknown' %} active{% endif %}"  class="dotted_underline"
+            <a class="nav-link dotted_underline{% if filter == 'unknown' %} active{% endif %}"
                 href="{% url 'package_monitor:index' %}?filter=unknown"
                 title="{% translate 'No information about new release available on PyPI' %}">
                 {% translate 'Unknown packages' %}
@@ -91,7 +83,7 @@
         </li>
     </ul>
 
-    <div class="card card-default card-tabs tab-content border-0">
+    <div class="card tab-content border-0">
         <div class="card-body">
             <h3>{{ page_title }}</h3>
             <div class="table-responsive mb-3">
@@ -248,6 +240,5 @@
 {% block extra_css %}
     {% include 'bundles/datatables-css-bs5.html' %}
 
-    <link rel="stylesheet" href="{% static 'package_monitor/css/global.css' %}">
     <link rel="stylesheet" href="{% static 'package_monitor/css/package_list.css' %}">
 {% endblock extra_css %}

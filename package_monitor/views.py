@@ -98,7 +98,7 @@ def package_list_data(request) -> JsonResponse:
             used_by_html = "<br>".join(
                 [
                     format_html(
-                        '<span title="{}" class="text-nowrap;">{}</span>',
+                        '<span title="{}" class="text-nowrap">{}</span>',
                         (
                             ", ".join(row["requirements"])
                             if row["requirements"]

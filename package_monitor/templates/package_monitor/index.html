@@ -83,7 +83,7 @@
         </li>
     </ul>
 
-    <div class="card card-default card-tabs tab-content border-0">
+    <div class="card tab-content border-0">
         <div class="card-body">
             <h3>{{ page_title }}</h3>
             <div class="table-responsive mb-3">
@@ -240,6 +240,5 @@
 {% block extra_css %}
     {% include 'bundles/datatables-css-bs5.html' %}
 
-    <link rel="stylesheet" href="{% static 'package_monitor/css/global.css' %}">
     <link rel="stylesheet" href="{% static 'package_monitor/css/package_list.css' %}">
 {% endblock extra_css %}

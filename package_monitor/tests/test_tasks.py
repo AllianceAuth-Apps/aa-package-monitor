@@ -64,16 +64,12 @@ class TestShouldSendNotifications(NoSocketsTestCase):
 class TestSendUpdateNotifications(NoSocketsTestCase):
     def test_can_send_notifications(self, send_update_notification, cache_set):
         # when
-        with (
-            patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_EDITABLE_PACKAGES", False),
-            patch(MODULE_PATH + ".PACKAGE_MONITOR_NOTIFICATIONS_REPEAT", False),
-        ):
+        with patch(MODULE_PATH + ".PACKAGE_MONITOR_NOTIFICATIONS_REPEAT", False):
             tasks.send_update_notification()
         # then
         self.assertTrue(send_update_notification.called)
         _, kwargs = send_update_notification.call_args
         self.assertFalse(kwargs["should_repeat"])
-        self.assertFalse(kwargs["show_editable"])
         self.assertTrue(cache_set.called)
         _, kwargs = cache_set.call_args
         self.assertAlmostEqual(kwargs["value"], now(), delta=dt.timedelta(seconds=10))

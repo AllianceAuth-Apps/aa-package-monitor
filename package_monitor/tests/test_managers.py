@@ -289,6 +289,9 @@ class TestDistributionBuildInstallCommand(NoSocketsTestCase):
         self.assertLessEqual(len(result), 4095)
 
 
+@mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", True)
+@mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_INCLUDE_PACKAGES", [])
+@mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", [])
 class TestDistributionNotifyUpdates(NoSocketsTestCase):
     def test_can_notify_updates(self):
         Case = namedtuple(
@@ -324,11 +327,17 @@ class TestDistributionNotifyUpdates(NoSocketsTestCase):
                     latest_notified_version=tc.latest_notified_version,
                     is_editable=tc.is_editable,
                 )
-                with mock.patch(
-                    MODULE_PATH + ".notify_admins", spec=True
-                ) as notify_admins:
+                with (
+                    mock.patch(
+                        MODULE_PATH + ".notify_admins", spec=True
+                    ) as notify_admins,
+                    mock.patch(
+                        MODULE_PATH + ".PACKAGE_MONITOR_SHOW_EDITABLE_PACKAGES",
+                        tc.show_editable,
+                    ),
+                ):
                     Distribution.objects.send_update_notification(
-                        show_editable=tc.show_editable, should_repeat=tc.should_repeat
+                        should_repeat=tc.should_repeat
                     )
                     self.assertIs(tc.shouldNotify, notify_admins.called)
                     dist.refresh_from_db()
@@ -340,3 +349,48 @@ class TestDistributionNotifyUpdates(NoSocketsTestCase):
                         self.assertEqual(
                             tc.latest_notified_version, dist.latest_notified_version
                         )
+
+
+@mock.patch(MODULE_PATH + ".notify_admins", spec=True)
+@mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_EDITABLE_PACKAGES", False)
+@mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_INCLUDE_PACKAGES", [])
+class TestDistributionNotifyUpdatesVisibility(NoSocketsTestCase):
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", True)
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", ["exclude-me"])
+    def test_should_not_notify_excluded_package(self, notify_admins):
+        # given
+        dist = DistributionFactory(
+            name="exclude-me", installed_version="1.0.0", latest_version="1.0.1"
+        )
+        # when
+        Distribution.objects.send_update_notification()
+        # then
+        self.assertFalse(notify_admins.called)
+        dist.refresh_from_db()
+        self.assertEqual(dist.latest_notified_version, "")
+
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", False)
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", [])
+    def test_should_not_notify_package_without_apps(self, notify_admins):
+        # given
+        dist = DistributionFactory(installed_version="1.0.0", latest_version="1.0.1")
+        # when
+        Distribution.objects.send_update_notification()
+        # then
+        self.assertFalse(notify_admins.called)
+        dist.refresh_from_db()
+        self.assertEqual(dist.latest_notified_version, "")
+
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", False)
+    @mock.patch(MODULE_PATH + ".PACKAGE_MONITOR_EXCLUDE_PACKAGES", ["exclude-me"])
+    def test_should_notify_visible_package(self, notify_admins):
+        # given
+        dist = DistributionFactory(
+            apps=["app_1"], installed_version="1.0.0", latest_version="1.0.1"
+        )
+        # when
+        Distribution.objects.send_update_notification()
+        # then
+        self.assertTrue(notify_admins.called)
+        dist.refresh_from_db()
+        self.assertEqual(dist.latest_notified_version, "1.0.1")

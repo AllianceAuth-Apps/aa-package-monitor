@@ -62,6 +62,44 @@ class TestDistributionsUpdateAll(NoSocketsTestCase):
             ],
         )
 
+    def test_should_set_has_installed_apps_when_existing_package_gets_app(
+        self,
+        mock_gather_distribution_packages,
+        mock_compile_package_requirements,
+        mock_update_packages_from_pypi,
+    ):
+        # given
+        DistributionFactory(name="alpha", apps=[])
+        dist_alpha = DistributionPackageFactory(name="alpha")
+        packages = make_packages(dist_alpha)
+        packages["alpha"].apps = ["alpha_app"]
+        mock_gather_distribution_packages.return_value = packages
+        mock_compile_package_requirements.return_value = {}
+        # when
+        Distribution.objects.update_all()
+        # then
+        obj = Distribution.objects.get(name="alpha")
+        self.assertListEqual(obj.apps, ["alpha_app"])
+        self.assertTrue(obj.has_installed_apps)
+
+    def test_should_reset_has_installed_apps_when_existing_package_loses_app(
+        self,
+        mock_gather_distribution_packages,
+        mock_compile_package_requirements,
+        mock_update_packages_from_pypi,
+    ):
+        # given
+        DistributionFactory(name="alpha", apps=["alpha_app"])
+        dist_alpha = DistributionPackageFactory(name="alpha")
+        mock_gather_distribution_packages.return_value = make_packages(dist_alpha)
+        mock_compile_package_requirements.return_value = {}
+        # when
+        Distribution.objects.update_all()
+        # then
+        obj = Distribution.objects.get(name="alpha")
+        self.assertListEqual(obj.apps, [])
+        self.assertFalse(obj.has_installed_apps)
+
     def test_should_retain_package_name_with_capitals(
         self,
         mock_gather_distribution_packages,

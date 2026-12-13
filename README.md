@@ -8,7 +8,7 @@
 [![CI/CD](https://github.com/AllianceAuth-Apps/aa-package-monitor/actions/workflows/main.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-package-monitor/actions/workflows/main.yaml)
 [![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-package-monitor/graph/badge.svg?token=P2EVV0BYGQ)](https://codecov.io/github/AllianceAuth-Apps/aa-package-monitor)
 
-Keep your Alliance Auth server up to date and get notified about updates.
+Keep your Alliance Auth installation up to date and get notified about updates.
 
 **[Installation](#installation)** · **[User Guide](#user-guide)** · **[Discord](https://discord.gg/zmh52wnfvM)**
 

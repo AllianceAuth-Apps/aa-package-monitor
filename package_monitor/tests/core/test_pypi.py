@@ -1,7 +1,7 @@
 from unittest import IsolatedAsyncioTestCase
 
 import aiohttp
-from aioresponses import aioresponses
+import pook
 from packaging.version import Version
 
 from package_monitor.core.pypi import (
@@ -14,34 +14,32 @@ from package_monitor.tests.factories import DistributionPackageFactory, PypiFact
 
 
 class TestFetchDataFromPypi(IsolatedAsyncioTestCase):
-    @aioresponses()
-    async def test_should_return_data(self, requests_mocker: aioresponses):
+    @pook.on
+    async def test_should_return_data(self):
         # given
-        requests_mocker.get("https://pypi.org/pypi/alpha/json", payload={"alpha": 1})
+        pook.get(
+            "https://pypi.org/pypi/alpha/json", reply=200, response_json={"alpha": 1}
+        )
         # when
         async with aiohttp.ClientSession() as session:
             result = await fetch_project_from_pypi_async(session, "alpha")
         # then
         self.assertEqual(result, {"alpha": 1})
 
-    @aioresponses()
-    async def test_should_return_none_when_package_does_not_exist(
-        self, requests_mocker: aioresponses
-    ):
+    @pook.on
+    async def test_should_return_none_when_package_does_not_exist(self):
         # given
-        requests_mocker.get("https://pypi.org/pypi/alpha/json", status=404)
+        pook.get("https://pypi.org/pypi/alpha/json", reply=404)
         # when
         async with aiohttp.ClientSession() as session:
             result = await fetch_project_from_pypi_async(session, "alpha")
         # then
         self.assertIsNone(result)
 
-    @aioresponses()
-    async def test_should_return_none_on_other_http_errors(
-        self, requests_mocker: aioresponses
-    ):
+    @pook.on
+    async def test_should_return_none_on_other_http_errors(self):
         # given
-        requests_mocker.get("https://pypi.org/pypi/alpha/json", status=500)
+        pook.get("https://pypi.org/pypi/alpha/json", reply=500)
         # when
         async with aiohttp.ClientSession() as session:
             result = await fetch_project_from_pypi_async(session, "alpha")
@@ -53,18 +51,22 @@ class TestFetchPypiReleases(IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         clear_cache()
 
-    @aioresponses()
-    async def test_should_return_data(self, requests_mocker: aioresponses):
+    @pook.on
+    async def test_should_return_data(self):
         # given
         dist_1 = DistributionPackageFactory(name="alpha", current="1.2.3")
         pypi_1 = PypiFactory(distribution=dist_1)
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/1.2.3/json", payload=pypi_1.asdict()
+        pook.get(
+            "https://pypi.org/pypi/alpha/1.2.3/json",
+            reply=200,
+            response_json=pypi_1.asdict(),
         )
         dist_2 = DistributionPackageFactory(name="alpha", current="1.2.5")
         pypi_2 = PypiFactory(distribution=dist_2)
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/1.2.5/json", payload=pypi_2.asdict()
+        pook.get(
+            "https://pypi.org/pypi/alpha/1.2.5/json",
+            reply=200,
+            response_json=pypi_2.asdict(),
         )
         versions = [Version("1.2.3"), Version("1.2.5")]
 
@@ -86,13 +88,15 @@ class TestFetchPypiRelease(IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         clear_cache()
 
-    @aioresponses()
-    async def test_should_return_data(self, requests_mocker: aioresponses):
+    @pook.on
+    async def test_should_return_data(self):
         # given
         dist = DistributionPackageFactory(name="alpha", current="1.2.3")
         pypi = PypiFactory(distribution=dist)
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/1.2.3/json", payload=pypi.asdict()
+        mock = pook.get(
+            "https://pypi.org/pypi/alpha/1.2.3/json",
+            reply=200,
+            response_json=pypi.asdict(),
         )
 
         # when
@@ -102,15 +106,17 @@ class TestFetchPypiRelease(IsolatedAsyncioTestCase):
         # then
         self.assertEqual(result["info"]["name"], "alpha")
         self.assertEqual(result["info"]["version"], "1.2.3")
-        requests_mocker.assert_called_once()
+        self.assertEqual(mock.calls, 1)
 
-    @aioresponses()
-    async def test_should_use_cache(self, requests_mocker: aioresponses):
+    @pook.on
+    async def test_should_use_cache(self):
         # given
         dist = DistributionPackageFactory(name="alpha", current="1.2.3")
         pypi = PypiFactory(distribution=dist)
-        requests_mocker.get(
-            "https://pypi.org/pypi/alpha/1.2.3/json", payload=pypi.asdict()
+        mock = pook.get(
+            "https://pypi.org/pypi/alpha/1.2.3/json",
+            reply=200,
+            response_json=pypi.asdict(),
         )
 
         # when
@@ -121,4 +127,4 @@ class TestFetchPypiRelease(IsolatedAsyncioTestCase):
 
         # then
         self.assertEqual(result["info"]["version"], "1.2.3")
-        requests_mocker.assert_called_once()
+        self.assertEqual(mock.calls, 1)

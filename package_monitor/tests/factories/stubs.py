@@ -1,7 +1,6 @@
 from collections import defaultdict
 from collections.abc import MutableMapping
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional
 
 from importlib_metadata import PackagePath
 
@@ -38,7 +37,7 @@ class PypiInfo:
     description: str = ""
     home_page: str = ""
     project_url: str = ""
-    requires_dist: List[str] = field(default=list)
+    requires_dist: list[str] = field(default=list)
     requires_python: str = ""
     # summary: str
     # author: str
@@ -55,8 +54,8 @@ class PypiInfo:
 class Pypi:
     info: PypiInfo
     last_serial: int
-    releases: Dict[str, PypiRelease]
-    urls: List[PypiUrl]
+    releases: dict[str, PypiRelease]
+    urls: list[PypiUrl]
 
     def asdict(self) -> dict:
         return asdict(self)
@@ -69,7 +68,7 @@ class PackageMetadataStub(MutableMapping):
     This is a dict-like type, which allows multiple values per key.
     """
 
-    def __init__(self, init_d: Optional[dict] = None):
+    def __init__(self, init_d: dict | None = None):
         self._d = defaultdict(list)
         if init_d:
             for k, v in init_d.items():
@@ -84,7 +83,7 @@ class PackageMetadataStub(MutableMapping):
         return self._d[key][0]
 
     def __delitem__(self, __key) -> None:
-        raise NotImplementedError()
+        raise NotImplementedError
 
     def __len__(self) -> int:
         return len(self._d)
@@ -93,11 +92,7 @@ class PackageMetadataStub(MutableMapping):
         return self.keys()
 
     def items(self):
-        results = []
-        for key, values in self._d.items():
-            for value in values:
-                results.append((key, value))
-        return results
+        return [(key, value) for key, values in self._d.items() for value in values]
 
     def keys(self):
         return [o[0] for o in self.items()]
@@ -105,7 +100,7 @@ class PackageMetadataStub(MutableMapping):
     def values(self):
         return [o[1] for o in self.items()]
 
-    def get_all(self, key) -> Optional[list]:
+    def get_all(self, key) -> list | None:
         v = self._d[key]
         if not v:
             return None
@@ -115,10 +110,11 @@ class PackageMetadataStub(MutableMapping):
 class MetadataDistributionStub:
     def __init__(
         self,
+        *,
         name: str,
         version: str,
         files: list,
-        requires: Optional[list] = None,
+        requires: list | None = None,
         homepage_url: str = "",
         summary: str = "",
     ) -> None:
@@ -142,7 +138,7 @@ class MetadataDistributionStub:
     def version(self):
         return self.metadata["Version"]
 
-    def read_text(self, filename: str) -> Optional[str]:
+    def read_text(self, filename: str) -> str | None:
         if filename in self._files_content:
             return self._files_content[filename]
         return ""

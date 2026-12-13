@@ -7,6 +7,7 @@ from enum import Enum
 
 import humanize
 import importlib_metadata
+from typing_extensions import override
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db.models import QuerySet
@@ -31,6 +32,8 @@ EXCLUDED_METADATA_FIELDS = {"description", "description_content_type", "license"
 
 
 class SubCommand(str, Enum):
+    """Sub commands of this command."""
+
     DUMP = "dump"
     INSTALL = "install"
     OUTDATED = "outdated"
@@ -39,8 +42,11 @@ class SubCommand(str, Enum):
 
 
 class Command(BaseCommand):
+    """Monitor distribution packages from the CLI."""
+
     help = "A tool for monitoring distribution packages from CLI."
 
+    @override
     def add_arguments(self, parser: CommandParser) -> None:
         subparsers = parser.add_subparsers(
             dest=COMMAND,
@@ -104,6 +110,7 @@ class Command(BaseCommand):
             help="Show version of package_manager app",
         )
 
+    @override
     def handle(self, *args, **options):
         functions = {
             SubCommand.DUMP: self.dump,
@@ -120,6 +127,7 @@ class Command(BaseCommand):
         f(**options)
 
     def dump(self, **options: dict):
+        """Dump installed distributions and import paths."""
         if options.get("all_import_paths"):
             import_paths = sys.path
         else:
@@ -191,6 +199,7 @@ class Command(BaseCommand):
         self.stdout.write(o)
 
     def refresh(self, **_):
+        """Refresh all distributions."""
         package_count = Distribution.objects.count()
         self.stdout.write(
             f"Started refreshing data for currently {package_count} distribution packages...."
@@ -203,6 +212,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("DONE"))
 
     def outdated(self, **_):
+        """Show outdated distributions."""
         obj = Distribution.objects.first()
         updated_at = obj.updated_at if obj else None
         outdated_count = (
@@ -232,6 +242,7 @@ class Command(BaseCommand):
             )
 
     def install(self, **options):
+        """Print pip arguments for updating outdated distributions."""
         refresh = options.get("refresh")
         if refresh:
             Distribution.objects.update_all()
@@ -253,4 +264,5 @@ class Command(BaseCommand):
         self.stdout.write(command)
 
     def version(self, **_):
+        """Show the version of this app."""
         self.stdout.write(__version__)

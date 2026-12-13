@@ -4,7 +4,6 @@ import asyncio
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 import aiohttp
 import importlib_metadata
@@ -38,8 +37,8 @@ class DistributionPackage:
     name: str
     current: str
     is_editable: bool
-    requirements: List[Requirement] = field(default_factory=list)
-    apps: List[str] = field(default_factory=list)
+    requirements: list[Requirement] = field(default_factory=list)
+    apps: list[str] = field(default_factory=list)
     latest: str = ""
     homepage_url: str = ""
     summary: str = ""
@@ -52,7 +51,7 @@ class DistributionPackage:
         """Return normalized name."""
         return canonicalize_name(self.name)
 
-    def is_outdated(self) -> Optional[bool]:
+    def is_outdated(self) -> bool | None:
         """Is this package outdated?"""
         if self.current and self.latest:
             return version_parse(self.current) < version_parse(self.latest)
@@ -70,7 +69,7 @@ class DistributionPackage:
         """Return consolidated specifiers for this package from all other packages."""
         s = SpecifierSet()
         if self.name_normalized in requirements:
-            for _, specifier in requirements[self.name_normalized].items():
+            for specifier in requirements[self.name_normalized].values():
                 s &= specifier
         return s
 
@@ -113,7 +112,7 @@ class DistributionPackage:
         pypi_data_releases: dict,
         package_specifiers: SpecifierSet,
         system_python: Version,
-    ) -> List[Version]:
+    ) -> list[Version]:
         """Determine latest valid updates available on PyPI
         and return them as ascending list.
         """
@@ -174,9 +173,9 @@ class DistributionPackage:
     async def _determine_latest_available_update(
         self,
         session: aiohttp.ClientSession,
-        updates: List[Version],
-        protected_packages_versions: Dict[str, Version],
-    ) -> Optional[Version]:
+        updates: list[Version],
+        protected_packages_versions: dict[str, Version],
+    ) -> Version | None:
         """Determines latest available and valid update and returns it.
         Or return None if none are available.
         """
@@ -253,7 +252,7 @@ class DistributionPackage:
         return obj
 
 
-def to_version_or_none(version_string: str) -> Optional[Version]:
+def to_version_or_none(version_string: str) -> Version | None:
     """Convert a version string to a Version object or return None if not possible."""
     try:
         version = version_parse(version_string)
@@ -274,7 +273,7 @@ def is_version_in_specifiers(version: Version, specifiers: SpecifierSet) -> bool
     return version in specifiers
 
 
-def gather_distribution_packages() -> Dict[str, DistributionPackage]:
+def gather_distribution_packages() -> dict[str, DistributionPackage]:
     """Gather distribution packages and detect Django apps."""
     # The setuptools installation has it's own copy of packages.
     # To prevent importlib_metadata from reporting them as an installed package
@@ -302,8 +301,8 @@ def gather_distribution_packages() -> Dict[str, DistributionPackage]:
 
 
 def compile_package_requirements(
-    packages: Dict[str, DistributionPackage],
-) -> Dict[str, Dict[str, SpecifierSet]]:
+    packages: dict[str, DistributionPackage],
+) -> dict[str, dict[str, SpecifierSet]]:
     """Consolidate requirements from all known distributions and known packages"""
     requirements = defaultdict(dict)
 
@@ -350,7 +349,7 @@ def is_marker_valid(requirement: Requirement) -> bool:
 
 
 def update_packages_from_pypi(
-    packages: Dict[str, DistributionPackage], requirements: dict
+    packages: dict[str, DistributionPackage], requirements: dict
 ) -> None:
     """Update packages with latest versions and URL from PyPI in accordance
     with the given requirements and updates the packages.
@@ -380,15 +379,14 @@ def update_packages_from_pypi(
 def determine_system_python_version() -> Version:
     """Return current Python version of this system."""
     result = version_parse(
-        f"{sys.version_info.major}.{sys.version_info.minor}"
-        f".{sys.version_info.micro}"
+        f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
     )
     return result
 
 
 def gather_protected_packages_versions(
-    packages: Dict[str, DistributionPackage],
-) -> Dict[str, Version]:
+    packages: dict[str, DistributionPackage],
+) -> dict[str, Version]:
     """Return versions of protected packages
     or empty when no protected packages are defined or matching.
     """
@@ -405,7 +403,7 @@ def gather_protected_packages_versions(
     return result
 
 
-def relevant_import_paths() -> List[str]:
+def relevant_import_paths() -> list[str]:
     """Return list of relevant import paths."""
     return [
         p for p in sys.path if not any(p.endswith(x) for x in EXCLUDED_IMPORT_PATHS)

@@ -77,6 +77,11 @@ class Distribution(models.Model):
     @override
     def save(self, *args, **kwargs):
         self.calc_has_installed_apps()
+        # partial saves, e.g. from update_or_create(), would otherwise drop the flag
+        # skipped when apps is not saved, so a stale apps can't overwrite the flag
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "apps" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "has_installed_apps"}
         super().save(*args, **kwargs)
 
     def calc_has_installed_apps(self) -> None:

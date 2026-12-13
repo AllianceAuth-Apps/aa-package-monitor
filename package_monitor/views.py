@@ -10,6 +10,7 @@ from app_utils.views import link_html, yesnonone_str
 
 from . import __title__
 from .app_settings import (
+    PACKAGE_MONITOR_EXCLUDE_PACKAGES,
     PACKAGE_MONITOR_INCLUDE_PACKAGES,
     PACKAGE_MONITOR_SHOW_ALL_PACKAGES,
 )
@@ -51,6 +52,7 @@ def index(request):
         "outdated_count": distributions_qs.outdated_count(),
         "unknown_count": distributions_qs.filter(is_outdated__isnull=True).count(),
         "include_packages": PACKAGE_MONITOR_INCLUDE_PACKAGES,
+        "exclude_packages": sorted(PACKAGE_MONITOR_EXCLUDE_PACKAGES),
         "show_all_packages": PACKAGE_MONITOR_SHOW_ALL_PACKAGES,
         "outdated_install_command": outdated_install_command,
     }

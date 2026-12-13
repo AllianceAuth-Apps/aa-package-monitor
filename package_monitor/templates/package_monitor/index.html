@@ -121,23 +121,6 @@
                 </table>
             </div>
 
-            <p class="text-muted">
-                {% if show_all_packages %}
-                    {% translate "Shows all known distribution packages." %}
-                {% else %}
-                    {% translate "Shows only distribution packages that contain an installed Django app." %}
-
-                    {% if include_packages %}
-                        {% translate "In addition these packages are shown:" %} {{ include_packages|join:", " }}
-                    {% endif%}
-                {% endif%}
-                <br>
-                {% blocktranslate %}
-                    The latest stable of a package is retrieved from PyPI.
-                    Will show as "?" if PyPI has no info about a package.
-                {% endblocktranslate %}
-            </p>
-
             {% if outdated_count %}
                 <p
                     class="copy_to_clipboard"
@@ -153,6 +136,29 @@
             {% else %}
                 <p class="text-muted">{% translate "No outdated packages to install." %}</p>
             {% endif %}
+
+            <p class="text-muted">
+                {% if show_all_packages %}
+                    {% translate "Shows all known distribution packages." %}
+                {% else %}
+                    {% translate "Shows only distribution packages that contain an installed Django app." %}
+
+                    {% if include_packages %}
+                        {% translate "In addition these packages are shown:" %} {{ include_packages|join:", " }}
+                    {% endif%}
+                {% endif%}
+
+                {% if exclude_packages %}
+                    {% translate "These packages are excluded:" %} {{ exclude_packages|join:", " }}
+                {% endif %}
+            </p>
+
+            <p class="text-muted">
+                {% blocktranslate %}
+                    The latest stable of a package is retrieved from PyPI.
+                    Will show as "?" if PyPI has no info about a package.
+                {% endblocktranslate %}
+            </p>
         </div>
     </div>
 {% endblock content %}

@@ -14,7 +14,6 @@ from .app_settings import (
     PACKAGE_MONITOR_NOTIFICATIONS_MAX_DELAY,
     PACKAGE_MONITOR_NOTIFICATIONS_REPEAT,
     PACKAGE_MONITOR_NOTIFICATIONS_SCHEDULE,
-    PACKAGE_MONITOR_SHOW_EDITABLE_PACKAGES,
 )
 from .core import schedule
 from .models import Distribution
@@ -58,7 +57,6 @@ def update_all_distributions():
 def send_update_notification(should_repeat: bool = False):
     """Send update notification to inform about new versions."""
     Distribution.objects.send_update_notification(
-        show_editable=PACKAGE_MONITOR_SHOW_EDITABLE_PACKAGES,
         should_repeat=should_repeat or PACKAGE_MONITOR_NOTIFICATIONS_REPEAT,
     )
     cache.set(key=CACHE_KEY_LAST_REPORT, value=now(), timeout=None)

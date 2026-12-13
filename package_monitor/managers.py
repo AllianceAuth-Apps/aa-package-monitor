@@ -125,26 +125,18 @@ class DistributionManagerBase(models.Manager):
         self.exclude(name__in=package_names).delete()
 
     def send_update_notification(
-        self: models.QuerySet[Distribution],
-        show_editable: bool,
-        should_repeat: bool = False,
+        self: models.QuerySet[Distribution], should_repeat: bool = False
     ) -> None:
         """Send notification to admins to inform about new versions."""
-        selected = self._filter_dist_to_notify(
-            show_editable=show_editable, should_repeat=should_repeat
-        )
+        selected = self._filter_dist_to_notify(should_repeat=should_repeat)
         if selected:
             self._send_update_notification(selected)
 
     def _filter_dist_to_notify(
-        self: models.QuerySet[Distribution],
-        show_editable: bool,
-        should_repeat: bool,
+        self: models.QuerySet[Distribution], should_repeat: bool
     ) -> list[Distribution]:
         selected = []
-        for dist in self.order_by("name"):
-            if dist.is_editable and not show_editable:
-                continue
+        for dist in self.filter_visible().order_by("name"):
             if not dist.installed_version or not dist.latest_version:
                 continue
             installed = version_parse(dist.installed_version)

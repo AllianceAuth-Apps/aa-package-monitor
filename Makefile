@@ -1,3 +1,11 @@
+# This makefile provides tools for developers.
+#
+# Note that it requires you to have a .env file defined with the path to your manage.py file
+# The syntax is: MANAGE_PY_PATH = /path/to/manage.py
+
+-include .env
+export
+
 appname = aa-package-monitor
 package = package_monitor
 
@@ -30,8 +38,8 @@ compilemessages:
 	cd $(package) && \
 	django-admin compilemessages \
 		-l de \
-		-l es \
 		-l en \
+		-l es \
 		-l fr_FR \
 		-l it_IT \
 		-l ja \
@@ -41,13 +49,10 @@ compilemessages:
 		-l zh_Hans
 
 coverage:
-	coverage run ../myauth/manage.py test $(package).tests --keepdb --failfast --debug-mode && coverage html && coverage report -m
-
-check_complexity:
-	flake8 $(package) --max-complexity=10
-
-flake8:
-	flake8 $(package) --count
+	coverage run $(MANAGE_PY_PATH) test $(package) --keepdb --failfast && coverage html && coverage report -m
 
 graph_models:
-	python ../myauth/manage.py graph_models $(package) --arrow-shape normal -o $(appname)_models.png
+	python $(MANAGE_PY_PATH) graph_models $(package) --arrow-shape normal -o $(appname)_models.png
+
+test:
+	python $(MANAGE_PY_PATH) test $(package) --keepdb --failfast

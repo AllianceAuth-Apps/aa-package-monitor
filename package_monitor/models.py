@@ -1,5 +1,7 @@
 """Models for Package Monitor."""
 
+from typing_extensions import override
+
 from django.db import models
 
 from .managers import DistributionManager
@@ -7,7 +9,7 @@ from .managers import DistributionManager
 MAX_LENGTH_VERSION_STRING = 64
 
 
-class General(models.Model):
+class General(models.Model):  # noqa: DJ008
     """Meta model for app permissions"""
 
     class Meta:
@@ -72,6 +74,7 @@ class Distribution(models.Model):
     def __str__(self) -> str:
         return self.name
 
+    @override
     def save(self, *args, **kwargs):
         self.calc_has_installed_apps()
         super().save(*args, **kwargs)

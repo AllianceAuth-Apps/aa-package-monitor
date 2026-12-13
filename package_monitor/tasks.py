@@ -32,7 +32,7 @@ def update_distributions(disable_jitter=False):
     if _should_send_notifications():
         tasks.append(send_update_notification.si())
 
-    jitter = 0 if disable_jitter else randint(1, MAX_JITTER)
+    jitter = 0 if disable_jitter else randint(1, MAX_JITTER)  # noqa: S311
     chain(tasks).apply_async(countdown=jitter)
 
 
@@ -45,9 +45,7 @@ def _should_send_notifications() -> bool:
         max_delay=PACKAGE_MONITOR_NOTIFICATIONS_MAX_DELAY,
         last_report=last_report,
     )
-    if not is_due:
-        return False
-    return True
+    return is_due
 
 
 @shared_task

@@ -1,9 +1,9 @@
 """Helpers to deal with the importlib metadata library."""
 
+import contextlib
 import json
 import os
 import sys
-from typing import List, Optional
 
 from importlib_metadata import Distribution as MetadataDistribution
 from packaging.requirements import InvalidRequirement, Requirement
@@ -29,7 +29,7 @@ def is_distribution_editable(dist: MetadataDistribution) -> bool:
     return False
 
 
-def identify_installed_django_apps(dist: MetadataDistribution) -> List[str]:
+def identify_installed_django_apps(dist: MetadataDistribution) -> list[str]:
     """Identify installed Django apps in metadata distribution
     and return their app labels.
     """
@@ -49,7 +49,7 @@ def identify_installed_django_apps(dist: MetadataDistribution) -> List[str]:
     return found_apps
 
 
-def _extract_files(dist: Optional[MetadataDistribution], pattern: str) -> List[str]:
+def _extract_files(dist: MetadataDistribution | None, pattern: str) -> list[str]:
     """Extract file paths from a distribution which filename match a pattern."""
     if not dist or not dist.files:
         return []
@@ -68,7 +68,7 @@ def _extract_files(dist: Optional[MetadataDistribution], pattern: str) -> List[s
 #     return ""
 
 
-def parse_requirements(dist: MetadataDistribution) -> List[Requirement]:
+def parse_requirements(dist: MetadataDistribution) -> list[Requirement]:
     """Parse requirements from a distribution and return them.
     Invalid requirements will be ignored.
     """
@@ -76,10 +76,8 @@ def parse_requirements(dist: MetadataDistribution) -> List[Requirement]:
         return []
     requirements = []
     for requirement in dist.requires:
-        try:
+        with contextlib.suppress(InvalidRequirement):
             requirements.append(Requirement(requirement))
-        except InvalidRequirement:
-            pass
     return requirements
 
 

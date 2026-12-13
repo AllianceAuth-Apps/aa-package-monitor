@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Dict, List, Set
+from typing import TYPE_CHECKING
 
 from packaging.version import parse as version_parse
 
@@ -63,7 +63,7 @@ class DistributionQuerySet(models.QuerySet):
             qs = qs.exclude(is_editable=True)
         return qs
 
-    def names(self) -> Set[str]:
+    def names(self) -> set[str]:
         """Return QS as set of names."""
         return set(self.values_list("name", flat=True))
 
@@ -85,7 +85,7 @@ class DistributionManagerBase(models.Manager):
         return packages_count
 
     def _save_packages(
-        self, packages: Dict[str, DistributionPackage], requirements: dict
+        self, packages: dict[str, DistributionPackage], requirements: dict
     ) -> None:
         """Save the given package information into the model."""
 
@@ -94,15 +94,15 @@ class DistributionManagerBase(models.Manager):
             if package_name in requirements:
                 used_by = [
                     {
-                        "name": package_name,
+                        "name": requiring_name,
                         "homepage_url": (
-                            packages[package_name].homepage_url
-                            if packages.get(package_name)
+                            packages[requiring_name].homepage_url
+                            if requiring_name in packages
                             else ""
                         ),
                         "requirements": [str(obj) for obj in package_requirements],
                     }
-                    for package_name, package_requirements in requirements[
+                    for requiring_name, package_requirements in requirements[
                         package_name
                     ].items()
                 ]
@@ -140,7 +140,7 @@ class DistributionManagerBase(models.Manager):
         self: models.QuerySet[Distribution],
         show_editable: bool,
         should_repeat: bool,
-    ) -> List[Distribution]:
+    ) -> list[Distribution]:
         selected = []
         for dist in self.order_by("name"):
             if dist.is_editable and not show_editable:
@@ -158,7 +158,7 @@ class DistributionManagerBase(models.Manager):
             selected.append(dist)
         return selected
 
-    def _send_update_notification(self, distributions: List[Distribution]):
+    def _send_update_notification(self, distributions: list[Distribution]):
         count = len(distributions)
         update_text = f"{count} update" if count == 1 else f"{count} updates"
         title = f"Package Monitor: {update_text} available"

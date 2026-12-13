@@ -1,95 +1,71 @@
-# Package Monitor
+<div align="center">
 
-An app for keeping track of installed packages and outstanding updates with Alliance Auth.
+<h1>Package Monitor</h1>
 
 [![release](https://img.shields.io/pypi/v/aa-package-monitor?label=release)](https://pypi.org/project/aa-package-monitor/)
 [![python](https://img.shields.io/pypi/pyversions/aa-package-monitor)](https://pypi.org/project/aa-package-monitor/)
-[![django](https://img.shields.io/pypi/djversions/aa-package-monitor?label=django)](https://pypi.org/project/aa-package-monitor/)
+[![alliance auth](https://img.shields.io/badge/alliance_auth-4.x_%7C_5.x-blue)](https://gitlab.com/allianceauth/allianceauth)
 [![CI/CD](https://github.com/AllianceAuth-Apps/aa-package-monitor/actions/workflows/main.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-package-monitor/actions/workflows/main.yaml)
 [![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-package-monitor/graph/badge.svg?token=P2EVV0BYGQ)](https://codecov.io/github/AllianceAuth-Apps/aa-package-monitor)
-[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![chat](https://img.shields.io/discord/790364535294132234)](https://discord.gg/zmh52wnfvM)
 
-## Contents
+Keep your Alliance Auth server up to date and get notified about updates.
 
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Installation](#installation)
-- [Updating](#updating)
-- [User Guide](#user-guide)
-- [Settings](#settings)
-- [Permissions](#permissions)
-- [CLI Tool](#cli-tool)
-- [Change Log](CHANGELOG.md)
+**[Installation](#installation)** · **[User Guide](#user-guide)** · **[Discord](https://discord.gg/zmh52wnfvM)**
 
-## Overview
+<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/aa-package-monitor/main/assets/package_list.png" width="700" alt="Package Monitor package list">
+<br><br>
 
-Package Monitor is an app for Alliance Auth that helps you keep your installation up-to-date. It shows you all installed distributions packages and will automatically notify you, when there are updates available.
+</div>
 
-Features:
+## Features
 
-- Shows list of installed distributions packages with related Django apps (if any)
-- Identifies new valid releases for installed packages on PyPI
-- Notifies user which installed packages are outdated and should be updated
-- Shows the number of outdated packages as badge in the sidebar
-- Takes into account the requirements of all installed packages and the current Python version when recommending updates
-- Option to add distribution pages to the monitor which are not related to Django apps
-- Option to show all known distribution packages (as opposed to only the ones that belong to installed Django apps)
-- Copy the respective command for a package update to your clipboard directly from the package list
-- Can automatically notify admins when there is an update available for a currently installed package
-- Key features are also available as CLI tool for easier server maintainance and scripting
-- Supported languages: English :us:, German :de: and Russian :ru:
+- **Package list**: See all installed packages with their Django apps and copy the `pip install` command for outdated ones
+- **Package selection**: Monitor all packages or only those with Django apps, plus packages you include by name
+- **Safe updates**: Get only stable releases that fit all requirements
+- **Notifications**: Notify admins about updates, immediately or on a schedule
+- **CLI tool**: Use key features from the command line, e.g. for scripting
+- **Multilingual**: English · Deutsch · Русский
 
->**Hint**: Update notifications are sent as AA notifications to all admins. We recommend using [Discord Notify](https://gitlab.com/ErikKalkoken/aa-discordnotify) to automatically forward those notifications to Discord as DMs.
-
-## Screenshots
-
-![screenshot](https://cdn.imgpile.com/f/aTDpYjJ_xl.png)
+> [!NOTE]
+> Package Monitor is an app for [Alliance Auth](https://gitlab.com/allianceauth/allianceauth), the popular community platform for managing EVE Online groups. You need a running Alliance Auth installation to use it.
 
 ## Installation
 
-### Step 1 - Check Preconditions
+### Step 1 - Install app
 
-Please make sure you meet all preconditions before proceeding:
-
-- Package Monitor is a plugin for [Alliance Auth](https://gitlab.com/allianceauth/allianceauth). If you don't have Alliance Auth running already, please install it first before proceeding. (see the official [AA installation guide](https://allianceauth.readthedocs.io/en/latest/installation/auth/allianceauth/) for details)
-
-### Step 2 - Install app
-
-Make sure you are in the virtual environment (venv) of your Alliance Auth installation. Then install the newest release from PYPI:
+Make sure you are in the virtual environment (venv) of your Alliance Auth installation. Then install the newest release from PyPI:
 
 ```bash
 pip install aa-package-monitor
 ```
 
-### Step 3 - Configure settings
+### Step 2 - Configure settings
 
 Add `'package_monitor'` to `INSTALLED_APPS`.
 
 Add the following lines to your `local.py` to enable regular checking for updates:
 
-```Python
+```python
 CELERYBEAT_SCHEDULE["package_monitor_update_distributions"] = {
     "task": "package_monitor.tasks.update_distributions",
     "schedule": crontab(minute="*/60"),
 }
 ```
 
-Finally, please also take a moment to consider how often you want to receive update notifications. The default is immediate, but you can also chose to receive notifications after a timeout, e.g. only once per 24 hours or once per week. If you choose a timeout you can also choose to get repeated notifications about the same updates, like a reminder. For more details please see the [Settings](#settings).
+Finally, please also take a moment to consider how often you want to receive update notifications. The default is immediate, but you can also choose to receive notifications on a schedule, e.g. only once per day or once per week. You can also choose to get repeated notifications about the same updates, like a reminder. For more details please see [Settings](#settings).
 
-### Step 4 - Finalize installation
+### Step 3 - Finalize installation
 
-Run migrations & copy static files
+Run migrations & copy static files:
 
 ```bash
 python manage.py migrate
 python manage.py collectstatic
 ```
 
-Restart your supervisor services for Auth
+Restart your supervisor services for Auth.
 
-### Step 5 - Initial data load
+### Step 4 - Initial data load
 
 Last, but not least perform an initial data load of all distribution packages by running the following command:
 
@@ -117,9 +93,9 @@ This section explains how to use the app.
 
 To avoid any confusion here are our definitions of some important terms:
 
-- **App**: A Django application. An app is always part of a distribution package
-- **Distribution package** A Python package that can be installed via pip or setuptools. Distribution packages can contain several apps.
-- **Requirement**: A requirement is a condition that distribution packages can define to specify dependencies to environments or other distribution packages with specific versions. For example the distribution package django-eveuniverse can have the requirement `"django-esi>=2.0"`, which means is requires the package django-esi in at leasts version 2.0
+- **App**: A Django application. An app is always part of a distribution package.
+- **Distribution package**: A Python package that can be installed via pip or setuptools. Distribution packages can contain several apps.
+- **Requirement**: A condition that distribution packages can define to specify dependencies to environments or other distribution packages with specific versions. For example the distribution package django-eveuniverse can have the requirement `"django-esi>=2.0"`, which means it requires the package django-esi in at least version 2.0.
 
 ### Operation modes
 
@@ -130,13 +106,13 @@ You can run Package Monitor in one of two modes:
 
 #### Keep everything updated
 
-In this mode Package Monitor will monitor all installed distribution packages. In this mode you will be informed you about updates to any of your distribution packages.
+In this mode Package Monitor will monitor all installed distribution packages and inform you about updates to any of them.
 
 This is the default operation mode.
 
 #### Keep apps and selected distribution packages updated
 
-With this mode Package Monitor will monitor only those distribution packages that contain actually installed Django apps. In this mode you will be informed if there is an update to any of your apps. Note that in mode A other installed distributions packages will not be shown.
+In this mode Package Monitor will monitor only those distribution packages that contain actually installed Django apps and inform you about updates to any of your apps. Other installed distribution packages will not be shown.
 
 To activate this mode set `PACKAGE_MONITOR_SHOW_ALL_PACKAGES` to `False` in your local settings.
 
@@ -148,9 +124,9 @@ See also [Settings](#settings) for an overview of all settings.
 
 Package Monitor will automatically determine a latest version for a distribution package from PyPI. Note that this can differ from the latest version shown on PyPI, because of additional considerations:
 
-First, Package Monitor will take into account all requirements of all installed distribution packages. For example if the Alliance Auth has the requirement "Django<3", then it will only show Django 2.x as latest, since Django 3.x would not fullfil the requirement set by Alliance Auth.
+First, Package Monitor will take into account all requirements of all installed distribution packages. For example if Alliance Auth has the requirement "Django<5", then it will only show Django 4.x as latest, since Django 5.x would not fulfill the requirement set by Alliance Auth.
 
-Second, Package Monitor will in general ignore pre-releases and consider stable releases for updates only. The only exception is if the current package also is a pre release. For example you may have Black installed as beta release, therefore the app will also suggest newer beta releases.
+Second, Package Monitor will in general ignore pre-releases and consider stable releases for updates only. The only exception is if the current package also is a pre-release. For example you may have Black installed as beta release, therefore the app will also suggest newer beta releases.
 
 ## Settings
 
@@ -158,8 +134,6 @@ Here is a list of available settings for this app. They can be configured by add
 
 Note that all settings are optional and the app will use the documented default settings if they are not used.
 
-Name|Description|Default
---|--|--
 Name|Description|Default
 --|--|--
 `PACKAGE_MONITOR_CUSTOM_REQUIREMENTS`|List of custom requirements that all potential updates are checked against. Example: ["gunicorn<20"]|`[]`
@@ -183,7 +157,7 @@ Can access this app and view | User can access the app and also request updates 
 
 ## CLI Tool
 
-Package Monitor also comes with a CLI tool which provides all key features trough a CLI interface. You can refresh packages, check which packages are outdated and generate the parameters for installing all outdated packages.
+Package Monitor also comes with a CLI tool which provides all key features through a CLI interface. You can refresh packages, check which packages are outdated and generate the parameters for installing all outdated packages.
 
 For example for directly installing all outdated packages you can run:
 
@@ -194,13 +168,26 @@ pip install $(python manage.py packagemonitorcli install)
 Here is an overview of all commands:
 
 - `dump`: Dump a list of all installed distribution packages and current import paths to stdout
-- `install`: Print parameters for installing outdated packages for usage with `pip install`.
+- `install`: Print parameters for installing outdated packages for usage with `pip install`
 - `outdated`: Show outdated distribution packages
 - `refresh`: Refresh list of distribution packages
-- `version`: Show version of package_manager app
+- `version`: Show version of the Package Monitor app
 
 For more information please run:
 
 ```sh
 python manage.py packagemonitorcli -h
 ```
+
+## Related apps
+
+These apps work well together with Package Monitor:
+
+- [Discord Notify](https://github.com/AllianceAuth-Apps/aa-discordnotify): Forward update notifications to admins on Discord as DMs
+- [Task Monitor](https://github.com/AllianceAuth-Apps/aa-taskmonitor): Monitor Celery tasks of your Alliance Auth installation
+
+## Support & Contribution
+
+For bugs and feature requests, please open an [issue](https://github.com/AllianceAuth-Apps/aa-package-monitor/issues). For questions, join our [Discord](https://discord.gg/zmh52wnfvM) server.
+
+Contributions are welcome! Please discuss your idea on Discord first.

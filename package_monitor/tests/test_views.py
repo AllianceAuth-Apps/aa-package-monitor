@@ -55,6 +55,18 @@ class TestPackageList_Index(NoSocketsTestCase):
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertNotIn("These packages are excluded", response.content.decode())
 
+    def test_should_show_page_when_filter_is_unknown(self):
+        # given
+        request = self.factory.get(
+            reverse("package_monitor:index"), data={"filter": "invalid"}
+        )
+        request.user = self.user
+        # when
+        response = views.index(request)
+        # then
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertIn("?filter=all',", response.content.decode())
+
 
 @patch(MODULE_PATH_MANAGERS + ".PACKAGE_MONITOR_SHOW_ALL_PACKAGES", True)
 @patch(MODULE_PATH_MANAGERS + ".PACKAGE_MONITOR_INCLUDE_PACKAGES", [])

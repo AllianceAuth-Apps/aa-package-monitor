@@ -4,7 +4,7 @@
 {% load i18n %}
 {% load static %}
 
-{% block content %}
+{% block details %}
     <!-- Modal for Refreshing Distributions -->
     <div class="modal fade" id="modalRefreshingDistributions" tabindex="-1" role="dialog" aria-labelledby="modalRefreshingDistributionsTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
@@ -85,7 +85,6 @@
 
     <div class="card tab-content border-0">
         <div class="card-body">
-            <h3>{{ page_title }}</h3>
             <div class="table-responsive mb-3">
                 <table id="tab_package_list" class="table table-striped w-100">
                     <thead>
@@ -161,7 +160,7 @@
             </p>
         </div>
     </div>
-{% endblock content %}
+{% endblock details %}
 
 {% block extra_javascript %}
     {% include "bundles/datatables-js-bs5.html" %}

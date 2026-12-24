@@ -2,7 +2,7 @@
 {% load humanize %}
 {% load i18n %}
 
-{% block page_title %}{{ app_title }}{% endblock %}
+{% block page_title %}{{ page_title }} - {{ app_title }}{% endblock %}
 
 {% block header_nav_brand %}{{ app_title }}{% endblock %}
 
@@ -12,4 +12,8 @@
     {% endcomment %}
 {% endblock %}
 
-{% block content %}{% endblock %}
+{% block content %}
+    {% include "framework/header/page-header.html" with title=page_title %}
+
+    {% block details %}{% endblock %}
+{% endblock %}

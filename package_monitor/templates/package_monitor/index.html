@@ -65,21 +65,19 @@
                 {% if unknown_count %}&nbsp;<span class="badge text-bg-secondary">{{ unknown_count }}</span>{% endif%}
             </a>
         </li>
-        <li role="presentation" class="nav-item">
-                <a class="nav-link disabled" aria-disabled="true">
-                    {% translate "not yet" as never_text %}
-                    {% translate 'Last updated' %} {{ updated_at|naturaltime|default_if_none:never_text }}&nbsp;&nbsp;
-                </a>
-        </li>
-        <li role="presentation" class="nav-item">
-                <a
-                    class="btn btn-success"
-                    type="button"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalRefreshingDistributions"
-                    title="{% translate 'Refresh data now' %}">
-                    <i class="fas fa-sync"></i>
-                </a>
+        <li role="presentation" class="nav-item d-flex align-items-center ms-auto">
+            <span class="text-muted text-nowrap me-2">
+                {% translate "not yet" as never_text %}
+                {% translate 'Last updated' %} {{ updated_at|naturaltime|default_if_none:never_text }}
+            </span>
+            <a
+                class="btn btn-success"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#modalRefreshingDistributions"
+                title="{% translate 'Refresh data now' %}">
+                <i class="fas fa-sync"></i>
+            </a>
         </li>
     </ul>
 
